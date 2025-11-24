@@ -165,7 +165,8 @@ object PecesDAO {
 
         conectarBD()?.use { conn ->
             conn.prepareStatement(
-                "INSERT INTO peces(nombre_comun, nombre_cientifico, stock, precio) VALUES(?, ?, ?, ?)"
+                "INSERT INTO Criaturas (nombre, id_clase, habitat, color,\n" +
+                        "altura) VALUES (?, ?, ?, ?, ?)"
             ).use { pstmt ->
                 pstmt.setString(1, nombreComun)
                 pstmt.setString(2, nombreCient)
@@ -465,4 +466,21 @@ fun conectarBD(): Connection? {
         e.printStackTrace()
         null
     }
+}
+
+fun listarClases(): MutableList<Int> {
+
+    val idsValidos = mutableListOf<Int>()
+    conectarBD()?.use { conn ->
+        conn.createStatement().use { stmt ->
+            stmt.executeQuery("SELECT * from clases").use { rs ->
+                while (rs.next()) {
+                    val id = rs.getInt("id_clase")
+                    println("ID: $id = ${rs.getString("clase")}")
+                    idsValidos.add(id)
+                }
+            }
+        }
+    } ?: println("No se pudo establecer la conexion")
+    return idsValidos
 }
